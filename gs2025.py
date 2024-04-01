@@ -118,3 +118,25 @@ def cadastrarUser():
         json.dump(users, f, indent=4, ensure_ascii=False)
 
     print("Usuário cadastrado com sucesso.")
+
+
+# Login de usuário
+def logarUser():
+    print("\n--- LOGIN ---")
+    email = input("Email: ").strip().lower()
+    senha = input("Senha: ").strip()
+
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+
+    # Verifica se o e-mail e senha batem
+    for u in users:
+        if u["email"] == email and u["password"] == senha:
+            print(f"\nBem-vindo, {u['nome']} ({u['state']})")
+            # Direciona conforme o tipo de conta
+            if u["state"] == "admin":
+                menuAdmin(u)
+            else:
+                menuUser(u)
+            return
+    print("Email ou senha incorretos.")
