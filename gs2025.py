@@ -313,3 +313,101 @@ def resetarDia():
     with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
         json.dump([], f, indent=4, ensure_ascii=False)
     print("Dia resetado: perguntas apagadas.")
+
+
+# --- Funções do usuário comum ---
+
+# Usuário responde as perguntas do dia
+def responderPerguntas(user):
+    with open(ARQUIVOPERGUNTAS, "r", encoding="utf-8") as f:
+        perguntas = json.load(f)
+
+    if not perguntas:
+        print("Não há perguntas disponíveis hoje.")
+        return
+
+    if user["respondeuHoje"]:
+        print("Você já respondeu hoje.")
+        return
+
+    acertos = 0
+    for p in perguntas:
+        print(f"\n{p['pergunta']}")
+        for k, v in p["alternativas"].items():
+            print(f" {k}) {v}")
+        resposta = input("Sua resposta: ").lower()
+        if resposta == p["correta"]:
+            print("Correto!")
+            acertos += 1
+        else:
+            print(f"Errado! {p['explicacao']}")
+
+    # Cada acerto vale 10 pontos
+    user["pontos"] += acertos * 10
+    user["respondeuHoje"] = True
+
+    # Atualiza o arquivo de usuários com nova pontuação
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+    for u in users:
+        if u["email"] == user["email"]:
+            u.update(user)
+    with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+        json.dump(users, f, indent=4, ensure_ascii=False)
+
+    print(f"\nVocê acertou {acertos} pergunta(s). Total de pontos: {user['pontos']}.")
+
+
+# Permite alterar email ou senha
+def alterarUser(user):
+    print("\n--- ALTERAR DADOS ---")
+    novo_email = input("Novo email (ou Enter para manter): ").strip().lower()
+    nova_senha = input("Nova senha (ou Enter para manter): ").strip()
+
+    if novo_email:
+        if "@" not in novo_email or "." not in novo_email:
+            print("Email inválido.")
+            return
+        with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+            users = json.load(f)
+        for u in users:
+            if u["email"] == novo_email and u["email"] != user["email"]:
+                print("Email já em uso.")
+            return
+        user["email"] = novo_email
+
+    if nova_senha:
+        user["password"] = nova_senha
+
+    # Atualiza dados no arquivo
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+    for u in users:
+        if u["email"] == user["email"]:
+            u.update(user)
+    with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+        json.dump(users, f, indent=4, ensure_ascii=False)
+
+    print("Dados atualizados com sucesso.")
+
+
+# Exibe o ranking dos usuários
+def ranking():
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+
+    # Ordena por pontuação (maior primeiro)
+    ranking = sorted(
+        [u for u in users if u["state"] == "user"],
+        key=lambda x: x["pontos"],
+        reverse=True
+    )
+
+    print("\n--- RANKING ---")
+    for i, u in enumerate(ranking, start=1):
+        print(f"{i}. {u['nome']} - {u['pontos']} pontos")
+
+
+# Execução principal
+if __name__ == "__main__":
+    main()
