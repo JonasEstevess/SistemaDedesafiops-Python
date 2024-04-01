@@ -21,3 +21,34 @@ ADMIN_SEED = {
     "pontos": 0,
     "respondeuHoje": False
 }
+
+# Função principal do sistema
+def main():
+    print("Seja Bem-Vindo!")
+    carregarArquivos()  # Garante que os arquivos existam antes de iniciar
+    while True:
+        option = auth()  # Exibe menu inicial (login/cadastro)
+        redirect(option)  # Redireciona conforme a escolha
+    
+
+# Criação e validação dos arquivos iniciais
+def carregarArquivos():
+    # Cria o arquivo de usuários e adiciona o admin padrão, se não existir
+    if not os.path.exists(ARQUIVOUSER):
+        with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+            json.dump([ADMIN_SEED], f, indent=4, ensure_ascii=False)
+    else:
+        # Garante que o arquivo de usuários esteja em formato correto
+        try:
+            with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+                users = json.load(f)
+            if not isinstance(users, list) or len(users) == 0:
+                raise ValueError
+        except (json.JSONDecodeError, ValueError):
+            with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+                json.dump([ADMIN_SEED], f, indent=4, ensure_ascii=False)
+
+    # Cria o arquivo de perguntas se ele não existir
+    if not os.path.exists(ARQUIVOPERGUNTAS):
+        with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
+            json.dump([], f, indent=4, ensure_ascii=False)
