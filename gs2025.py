@@ -52,3 +52,30 @@ def carregarArquivos():
     if not os.path.exists(ARQUIVOPERGUNTAS):
         with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
             json.dump([], f, indent=4, ensure_ascii=False)
+
+
+# Menu inicial - autenticação
+def auth():
+    print("\n--- MENU INICIAL ---")
+    print("1 - Cadastrar")
+    print("2 - Logar")
+    print("3 - Sair")
+    while True:
+        try:
+            res = int(input("Digite aqui: "))
+            if res in [1, 2, 3]:
+                return res
+            else:
+                print("Opção inválida.")
+        except ValueError:
+            print("Digite um número válido.")
+
+
+# Redireciona para a função correta
+def redirect(option):
+    if option == 1:
+        cadastrarUser()
+    elif option == 2:
+        logarUser()
+    elif option == 3:
+        sys.exit()
