@@ -79,3 +79,42 @@ def redirect(option):
         logarUser()
     elif option == 3:
         sys.exit()
+
+
+# Cadastro de novo usuário
+def cadastrarUser():
+    print("\n--- CADASTRO ---")
+    nome = input("Nome: ").strip()
+    email = input("Email: ").strip().lower()
+    senha = input("Senha: ").strip()
+
+    # Validação básica de e-mail
+    if "@" not in email or "." not in email:
+        print("Email inválido.")
+        return
+
+    # Carrega usuários existentes
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+
+    # Impede cadastro duplicado
+    for u in users:
+        if u["email"] == email:
+            print("Email já cadastrado.")
+            return
+
+    # Estrutura do novo usuário comum
+    novoUser = {
+        "nome": nome,
+        "email": email,
+        "password": senha,
+        "state": "user",
+        "pontos": 0,
+        "respondeuHoje": False
+    }
+
+    users.append(novoUser)
+    with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+        json.dump(users, f, indent=4, ensure_ascii=False)
+
+    print("Usuário cadastrado com sucesso.")
