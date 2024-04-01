@@ -7,3 +7,17 @@
 import json
 import sys
 import os
+
+# Arquivos que armazenam dados
+ARQUIVOUSER = "users.json"
+ARQUIVOPERGUNTAS = "perguntas.json"
+
+# Usuário administrador padrão
+ADMIN_SEED = {
+    "nome": "Administrador",
+    "email": "admin@admin",
+    "password": "123",
+    "state": "admin",
+    "pontos": 0,
+    "respondeuHoje": False
+}
