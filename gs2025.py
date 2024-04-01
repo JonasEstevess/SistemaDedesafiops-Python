@@ -140,3 +140,62 @@ def logarUser():
                 menuUser(u)
             return
     print("Email ou senha incorretos.")
+
+
+# Menu do usuário comum
+def menuUser(user):
+    while True:
+        print(f"\n--- MENU USER ({user['nome']}) ---")
+        print("1 - Responder perguntas do dia")
+        print("2 - Ver pontuação")
+        print("3 - Alterar email/senha")
+        print("4 - Ranking de usuários")
+        print("5 - Voltar")
+
+        try:
+            opc = int(input("Opção: "))
+            if opc == 1:
+                responderPerguntas(user)
+            elif opc == 2:
+                print(f"Sua pontuação: {user['pontos']}")
+            elif opc == 3:
+                alterarUser(user)
+            elif opc == 4:
+                ranking()
+            elif opc == 5:
+                return
+            else:
+                print("Opção inválida.")
+        except ValueError:
+            print("Digite um número válido.")
+
+
+# Menu do administrador
+def menuAdmin(user):
+    while True:
+        print(f"\n--- MENU ADMIN ({user['nome']}) ---")
+        print("1 - Adicionar pergunta")
+        print("2 - Deletar pergunta")
+        print("3 - Ver perguntas")
+        print("4 - Adicionar admin")
+        print("5 - Resetar dia (limpar perguntas)")
+        print("6 - Voltar")
+
+        try:
+            opc = int(input("Opção: "))
+            if opc == 1:
+                adicionarPergunta()
+            elif opc == 2:
+                deletarPergunta()
+            elif opc == 3:
+                verPerguntas()
+            elif opc == 4:
+                adicionarAdmin()
+            elif opc == 5:
+                resetarDia()
+            elif opc == 6:
+                return
+            else:
+                print("Opção inválida.")
+        except ValueError:
+            print("Digite um número válido.")
