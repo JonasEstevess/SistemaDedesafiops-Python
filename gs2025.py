@@ -199,3 +199,117 @@ def menuAdmin(user):
                 print("Opção inválida.")
         except ValueError:
             print("Digite um número válido.")
+
+
+# --- Funções do administrador ---
+
+# Adiciona uma nova pergunta ao questionário
+def adicionarPergunta():
+    print("\n--- ADICIONAR PERGUNTA ---")
+    texto = input("Pergunta: ")
+    alternativas = {}
+    for letra in ["a", "b", "c", "d"]:
+        alternativas[letra] = input(f"Alternativa {letra}: ")
+    correta = input("Alternativa correta (a/b/c/d): ").lower()
+    explicacao = input("Explanação da resposta: ")
+
+    with open(ARQUIVOPERGUNTAS, "r", encoding="utf-8") as f:
+        perguntas = json.load(f)
+
+    perguntas.append({
+        "pergunta": texto,
+        "alternativas": alternativas,
+        "correta": correta,
+        "explicacao": explicacao
+    })
+
+    with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
+        json.dump(perguntas, f, indent=4, ensure_ascii=False)
+
+    print("Pergunta adicionada com sucesso.")
+
+
+# Remove uma pergunta do questionário
+def deletarPergunta():
+    with open(ARQUIVOPERGUNTAS, "r", encoding="utf-8") as f:
+        perguntas = json.load(f)
+
+    if not perguntas:
+        print("Nenhuma pergunta cadastrada.")
+        return
+
+    # Lista perguntas numeradas
+    for i, p in enumerate(perguntas):
+        print(f"{i+1} - {p['pergunta']}")
+
+    try:
+        escolha = int(input("Número da pergunta a deletar: ")) - 1
+        if 0 <= escolha < len(perguntas):
+            del perguntas[escolha]
+            with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
+                json.dump(perguntas, f, indent=4, ensure_ascii=False)
+            print("Pergunta deletada.")
+        else:
+            print("Número inválido.")
+    except ValueError:
+        print("Digite um número válido.")
+
+
+# Exibe todas as perguntas cadastradas
+def verPerguntas():
+    with open(ARQUIVOPERGUNTAS, "r", encoding="utf-8") as f:
+        perguntas = json.load(f)
+
+    if not perguntas:
+        print("Nenhuma pergunta encontrada.")
+        return
+
+    for i, p in enumerate(perguntas, start=1):
+        print(f"\n{i}. {p['pergunta']}")
+        for k, v in p["alternativas"].items():
+            print(f"   {k}) {v}")
+        print(f"   Resposta correta: {p['correta']}")
+        print(f"   Explicação: {p['explicacao']}")
+
+
+# Adiciona outro administrador
+def adicionarAdmin():
+    print("\n--- ADICIONAR ADMIN ---")
+    nome = input("Nome: ").strip()
+    email = input("Email: ").strip().lower()
+    senha = input("Senha: ").strip()
+
+    if "@" not in email or "." not in email:
+        print("Email inválido.")
+        return
+
+    with open(ARQUIVOUSER, "r", encoding="utf-8") as f:
+        users = json.load(f)
+
+    # Impede duplicação de administradores
+    for u in users:
+        if u["email"] == email:
+            print("Email já cadastrado.")
+            return
+
+    novoAdmin = {
+        "nome": nome,
+        "email": email,
+        "password": senha,
+        "state": "admin",
+        "pontos": 0,
+        "respondeuHoje": False
+    }
+
+    users.append(novoAdmin)
+    with open(ARQUIVOUSER, "w", encoding="utf-8") as f:
+        json.dump(users, f, indent=4, ensure_ascii=False)
+
+    print("Admin adicionado com sucesso.")
+
+
+# Apaga todas as perguntas do dia
+def resetarDia():
+    with open(ARQUIVOPERGUNTAS, "w", encoding="utf-8") as f:
+        json.dump([], f, indent=4, ensure_ascii=False)
+    print("Dia resetado: perguntas apagadas.")
