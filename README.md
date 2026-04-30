@@ -27,6 +27,5 @@ Plataforma interativa para programadores em formação, com cadastro de usuário
 
 Sinta-se à vontade para contribuir com melhorias ou correções.
 
-## Licença
-
-Este projeto é de código aberto. Consulte a licença para mais detalhes.
+## 👨‍💻 made by
+- [Jonas Esteves](https://github.com/JonasEstevess)
